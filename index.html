@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Precios . TikTok Shop</title>
+<style>
+  :root{
+    --bg:#000000; --panel:#161823; --panel2:#1f2233;
+    --pink:#fe2c55; --cyan:#25f4ee; --txt:#ffffff; --mut:#a8b0c0;
+    --line:#2a2e42; --good:#3fe07d; --bad:#ff4d6d; --warn:#ffcf5c;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#1a1d2e 0%,#000 60%);
+    color:var(--txt);min-height:100vh;padding:24px 14px 60px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  .head{display:flex;align-items:center;gap:14px;margin-bottom:6px;flex-wrap:wrap}
+  .forob{height:46px;width:auto;border-radius:10px;border:1px solid var(--line);background:#1d1d1d;padding:2px}
+  .logo{font-weight:800;font-size:26px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+  .logo .note{font-size:30px}
+  .logo .tk{background:linear-gradient(92deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badge{font-size:11px;font-weight:700;background:var(--pink);color:#fff;padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+  .sub{color:var(--mut);font-size:14px;margin:4px 0 22px;line-height:1.5}
+  .sub b{color:var(--cyan)}
+
+  .grid{display:grid;grid-template-columns:330px 1fr;gap:18px}
+  @media(max-width:840px){.grid{grid-template-columns:1fr}}
+
+  .card{background:linear-gradient(180deg,var(--panel),#12141f);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .card h2::before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(var(--cyan),var(--pink))}
+
+  label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:600}
+  .inrow{position:relative}
+  .inrow span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:700}
+  input[type=number]{
+    width:100%;background:var(--panel2);border:1.5px solid var(--line);color:#fff;
+    font-size:20px;font-weight:700;padding:13px 14px 13px 30px;border-radius:12px;outline:none;transition:.15s
+  }
+  input[type=number]:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(37,244,238,.15)}
+
+  .toggle{display:flex;background:var(--panel2);border-radius:12px;padding:5px;margin-top:8px;border:1px solid var(--line)}
+  .toggle button{flex:1;border:0;background:transparent;color:var(--mut);font-weight:700;font-size:13px;padding:10px;border-radius:8px;cursor:pointer;transition:.2s}
+  .toggle button.on{background:linear-gradient(92deg,var(--pink),#ff5e7e);color:#fff;box-shadow:0 4px 14px rgba(254,44,85,.4)}
+  .hint{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.4}
+
+  .slider-row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+  .slider-row .v{color:var(--cyan);font-weight:800;font-size:16px}
+  input[type=range]{width:100%;accent-color:var(--pink);margin-top:6px}
+
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+  @media(max-width:600px){.tiers{grid-template-columns:1fr}}
+  .tier{background:linear-gradient(180deg,var(--panel2),#15172299);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;overflow:hidden;transition:.2s}
+  .tier.full{border-color:#3a3f5e}
+  .tier.desc{border-color:rgba(37,244,238,.4)}
+  .tier.live{border-color:rgba(254,44,85,.5)}
+  .tier.loss{border-color:var(--bad)!important;background:linear-gradient(180deg,rgba(255,77,109,.18),rgba(255,77,109,.06))!important;box-shadow:0 0 0 2px rgba(255,77,109,.45),0 0 28px rgba(255,77,109,.4);animation:pulse 1.3s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 2px rgba(255,77,109,.45),0 0 18px rgba(255,77,109,.28)}50%{box-shadow:0 0 0 2px rgba(255,77,109,.8),0 0 34px rgba(255,77,109,.55)}}
+  .tier.warn{border-color:var(--warn)!important;background:linear-gradient(180deg,rgba(255,207,92,.15),rgba(255,207,92,.04))!important;box-shadow:0 0 0 1.5px rgba(255,207,92,.5),0 0 22px rgba(255,207,92,.3)}
+  .tier.loss .price,.tier.warn .price{color:#fff}
+  .tier .tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;padding:4px 10px;border-radius:20px;display:inline-block;margin-bottom:10px}
+  .tier.full .tag{background:#2a2f4a;color:#cdd3e8}
+  .tier.desc .tag{background:rgba(37,244,238,.15);color:var(--cyan)}
+  .tier.live .tag{background:rgba(254,44,85,.18);color:#ff7a93}
+  .tier .price{font-size:30px;font-weight:800;letter-spacing:-1px}
+  .tier .price small{font-size:14px;color:var(--mut);font-weight:600}
+  .tier .cross{color:var(--mut);text-decoration:line-through;font-size:13px;margin-bottom:2px;height:16px}
+  .tier .row{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
+  .tier .row b{color:#fff;font-weight:700}
+  .mg{margin-top:12px;padding:10px;border-radius:10px;text-align:center;font-weight:800;font-size:15px}
+  .mg.ok{background:rgba(63,224,125,.12);color:var(--good)}
+  .mg.warn{background:rgba(255,207,92,.12);color:var(--warn)}
+  .mg.bad{background:rgba(255,77,109,.12);color:var(--bad)}
+  .mg span{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:2px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:11px 8px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  td.lab{color:var(--mut)}
+  tr.tot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0;font-size:14px}
+  .pos{color:var(--good)} .neg{color:var(--bad)}
+
+  .alert{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.35);border-radius:12px;padding:12px 14px;font-size:13px;color:#ffb3c1;margin-top:14px;line-height:1.5;display:none}
+  .alert.show{display:block}
+  .alert b{color:#fff}
+  .reset{width:100%;margin-top:14px;background:transparent;border:1.5px solid var(--cyan);color:var(--cyan);font-weight:700;font-size:13px;padding:11px;border-radius:12px;cursor:pointer;transition:.15s}
+  .reset:hover{background:var(--cyan);color:#000}
+  .reset:active{transform:scale(.98)}
+  .foot{color:var(--mut);font-size:11px;margin-top:22px;text-align:center;line-height:1.6}
+
+  @media(max-width:600px){
+    body{padding:16px 10px 48px}
+    .head{gap:10px}.logo{font-size:21px}.logo .note{font-size:24px}
+    .forob{height:38px}.badge{font-size:10px;padding:3px 8px}
+    .sub{font-size:13px;margin:4px 0 16px}.grid{gap:14px}
+    .card{padding:16px;border-radius:14px}.card h2{font-size:13px;margin-bottom:12px}
+    input[type=number]{font-size:18px;padding:14px 14px 14px 30px}
+    input[type=range]{height:26px}.toggle button{padding:12px}label{font-size:12px}
+    .tiers{gap:10px;margin-bottom:14px}.tier{padding:14px}.tier .price{font-size:26px}
+    .mg{font-size:14px;padding:9px}
+    .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:420px}
+    th,td{padding:9px 6px;font-size:12px}.foot{font-size:10px}
+  }
+  @media(max-width:380px){.tier .price{font-size:23px}input[type=number]{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <img class="forob" src="data:image/png;base64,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" alt="Foro B">
+    <div class="logo"><span class="note">&#9834;</span><span class="tk">TikTok Shop</span></div>
+    <span class="badge">Calculadora de precios</span>
+  </div>
+  <p class="sub">Escribe el <b>costo del producto</b> y la <b>ganancia que quieres</b> en cada nivel (% sobre tu costo). La herramienta calcula el precio de venta que debes poner para ganar eso ya despues de comisiones: comision 6% . SFP 8% . ISR 2.16% . IVA 6.90% . 5% costos operativos . envio.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Configura tu producto</h2>
+
+      <label>Costo del producto (lo que te cuesta a ti)</label>
+      <div class="inrow"><span>$</span><input id="costo" type="number" value="140" min="0" step="1"></div>
+
+      <label>&iquest;Inscribir el producto en SFP (envio gratis al cliente)?</label>
+      <div class="toggle" id="sfpToggle">
+        <button class="on" onclick="setSFP(true)">Con SFP (+8%)</button>
+        <button onclick="setSFP(false)">Sin SFP</button>
+      </div>
+      <p class="hint">El SFP es por producto, no por canal: si lo activas, el cliente ve "envio gratis" en Live, video y tienda, y tu pagas 8% en todos esos pedidos. Sin SFP, el cliente paga su propio envio.</p>
+
+      <div class="slider-row"><label style="margin:0">Ganancia . Precio Full</label><span class="v" id="mkvFull">100%</span></div>
+      <input type="range" id="mkFull" min="0" max="200" value="100" step="5">
+
+      <div class="slider-row"><label style="margin:0">Ganancia . Precio Descuento</label><span class="v" id="mkvDesc">60%</span></div>
+      <input type="range" id="mkDesc" min="0" max="200" value="60" step="5">
+
+      <div class="slider-row"><label style="margin:0">Ganancia . Precio Live</label><span class="v" id="mkvLive">40%</span></div>
+      <input type="range" id="mkLive" min="0" max="200" value="40" step="5">
+      <p class="hint">La ganancia es % sobre tu costo. Ej: costo $140 con 100% = ganas $140 limpios. Minimos recomendados: 60% en venta normal y 40% en Live. Por debajo se enciende la alerta.</p>
+
+      <button class="reset" onclick="resetVals()">&#8634; Restaurar valores recomendados</button>
+
+      <div class="slider-row"><label style="margin:0">Costo de envio estimado</label><span class="v" id="envv">$49</span></div>
+      <input type="range" id="env" min="0" max="120" value="49" step="1">
+      <p class="hint">Tu envio real promedio $49 (rango $39-$59 en tu estado de cuenta). El calculo incluye ademas un 5% de costos operativos.</p>
+    </div>
+
+    <div>
+      <div class="tiers" id="tiers"></div>
+      <div class="card">
+        <h2>Desglose por nivel de precio</h2>
+        <div class="tblwrap"><table id="tbl"></table></div>
+        <div class="alert" id="alert"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const F={com:0.06, sfp:0.08, isr:0.0216, iva:0.069, op:0.05};  // op = 5% costos operativos (fijo)
+const DEFAULTS={mkFull:100, mkDesc:60, mkLive:40, env:49};
+const MIN_NORMAL=0.60, MIN_LIVE=0.40;   // minimos recomendados de GANANCIA (markup)
+let useSFP=true;
+let lastCosto=140;
+
+function resetVals(){
+  for(const k in DEFAULTS) document.getElementById(k).value=DEFAULTS[k];
+  if(!useSFP){ setSFP(true); } else { render(); }
+}
+function setSFP(v){useSFP=v;
+  const t=document.getElementById('sfpToggle').children;
+  t[0].classList.toggle('on',v); t[1].classList.toggle('on',!v);
+  render();
+}
+['costo','mkFull','mkDesc','mkLive','env'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+
+// precio que deja una ganancia = markup * costo, ya despues de comisiones, envio y 5% operativo
+function precioParaGanancia(costo, envio, markup){
+  const fees=F.com+(useSFP?F.sfp:0)+F.isr+F.iva+F.op;
+  const denom=1-fees;
+  if(denom<=0) return null;
+  return (costo+envio+markup*costo)/denom;
+}
+function breakdown(P, costo, envio){
+  const com=P*F.com, sfp=useSFP?P*F.sfp:0, isr=P*F.isr, iva=P*F.iva, op=P*F.op;
+  const neto=P-com-sfp-isr-iva-envio-op;
+  const ganancia=neto-costo;
+  return {P,com,sfp,isr,iva,op,envio,neto,ganancia, mkReal: costo>0?ganancia/costo:0};
+}
+const money=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:0,maximumFractionDigits:0});
+const money2=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function render(){
+  const costoEl=document.getElementById('costo');
+  const costo = costoEl.value==='' ? (lastCosto||0) : Math.max(0,+costoEl.value||0);
+  lastCosto=costo;
+  const envio=+document.getElementById('env').value||0;
+  const mkFull=(+document.getElementById('mkFull').value)/100;
+  const mkDesc=(+document.getElementById('mkDesc').value)/100;
+  const mkLive=(+document.getElementById('mkLive').value)/100;
+  document.getElementById('mkvFull').textContent=Math.round(mkFull*100)+'%';
+  document.getElementById('mkvDesc').textContent=Math.round(mkDesc*100)+'%';
+  document.getElementById('mkvLive').textContent=Math.round(mkLive*100)+'%';
+  document.getElementById('envv').textContent=money(envio);
+
+  const full=precioParaGanancia(costo,envio,mkFull);
+  const desc=precioParaGanancia(costo,envio,mkDesc);
+  const live=precioParaGanancia(costo,envio,mkLive);
+
+  const tiers=[
+    {k:'full',tag:'Precio Full',P:full,cross:null,min:MIN_NORMAL,mk:mkFull},
+    {k:'desc',tag:'Precio Descuento',P:desc,cross:full,min:MIN_NORMAL,mk:mkDesc},
+    {k:'live',tag:'Precio Live',P:live,cross:full,min:MIN_LIVE,mk:mkLive},
+  ];
+
+  const EPS=0.001;
+  let html='';
+  tiers.forEach(t=>{
+    if(t.P==null){html+='<div class="tier '+t.k+'"><span class="tag">'+t.tag+'</span><div class="price">-</div></div>';return;}
+    const b=breakdown(t.P,costo,envio);
+    const state = (t.mk<=0+EPS || b.ganancia<=0) ? 'loss' : (t.mk < t.min - EPS) ? 'warn' : 'ok';
+    const cls = state==='loss' ? 'bad' : state;
+    const ml = state==='loss' ? 'PERDIDA PARA EL NEGOCIO!' : state==='warn' ? 'Bajo el minimo ('+Math.round(t.min*100)+'%)' : 'Ganancia sana';
+    html+='<div class="tier '+t.k+(state!=='ok'?' '+state:'')+'">'+
+      '<span class="tag">'+t.tag+'</span>'+
+      '<div class="cross">'+(t.cross?money(t.cross):'')+'</div>'+
+      '<div class="price">'+money(t.P)+' <small>MXN</small></div>'+
+      '<div class="row"><span>Neto que recibes</span><b>'+money2(b.neto)+'</b></div>'+
+      '<div class="row"><span>Tu costo</span><b>'+money2(costo)+'</b></div>'+
+      '<div class="mg '+cls+'">'+money2(b.ganancia)+' <span>'+ml+' . '+Math.round(b.mkReal*100)+'% de ganancia</span></div>'+
+    '</div>';
+  });
+  document.getElementById('tiers').innerHTML=html;
+
+  const cols=tiers.filter(t=>t.P!=null);
+  let th='<tr><th>Concepto</th>'+cols.map(t=>'<th>'+t.tag.replace('Precio ','')+'</th>').join('')+'</tr>';
+  const rows=[
+    ['Precio de venta', t=>money2(t.P), false],
+    ['Comision plataforma (6%)', t=>'-'+money2(t.com), 'neg'],
+    [useSFP?'SFP envio gratis (8%)':'SFP (desactivado)', t=>useSFP?'-'+money2(t.sfp):money2(0), 'neg'],
+    ['ISR (2.16%)', t=>'-'+money2(t.isr), 'neg'],
+    ['IVA (6.90%)', t=>'-'+money2(t.iva), 'neg'],
+    ['Costos operativos (5%)', t=>'-'+money2(t.op), 'neg'],
+    ['Costo de envio', t=>'-'+money2(t.envio), 'neg'],
+    ['Costo del producto', t=>'-'+money2(costo), 'neg'],
+  ];
+  let body=rows.map(r=>{
+    return '<tr><td class="lab">'+r[0]+'</td>'+cols.map(t=>{
+      const b=breakdown(t.P,costo,envio);
+      return '<td class="'+(r[2]||'')+'">'+r[1](b)+'</td>';
+    }).join('')+'</tr>';
+  }).join('');
+  body+='<tr class="tot"><td>Ganancia final</td>'+cols.map(t=>{
+    const b=breakdown(t.P,costo,envio);
+    return '<td class="'+(b.ganancia>=0?'pos':'neg')+'">'+money2(b.ganancia)+'</td>';
+  }).join('')+'</tr>';
+  document.getElementById('tbl').innerHTML=th+body;
+
+  const al=document.getElementById('alert');
+  const bad=tiers.filter(t=> t.P!=null && t.mk < t.min - EPS);
+  if(bad.length){
+    al.classList.add('show');
+    const items=bad.map(t=>'<b>'+t.tag+'</b> al '+Math.round(t.mk*100)+'% (minimo '+Math.round(t.min*100)+'%)').join(', ');
+    al.innerHTML='<b>&#128680; Ganancia baja / riesgo.</b> Estos niveles estan por debajo de la ganancia minima recomendada: '+items+'. Sube la ganancia o revisa el costo: las comisiones y costos ('+((F.com+(useSFP?F.sfp:0)+F.isr+F.iva+F.op)*100).toFixed(1)+'%) mas el envio reducen lo que te queda.';
+  } else { al.classList.remove('show'); }
+}
+render();
+</script>
+</body>
+</html>
