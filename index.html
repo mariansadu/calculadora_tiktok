@@ -116,7 +116,7 @@
     <div class="logo"><span class="note">&#9834;</span><span class="tk">TikTok Shop</span></div>
     <span class="badge">Calculadora de precios</span>
   </div>
-  <p class="sub">Escribe el <b>costo del producto</b> y la <b>ganancia que quieres</b> en cada nivel (% sobre tu costo). La herramienta calcula el precio de venta que debes poner para ganar eso ya despues de comisiones: comision 6% . SFP 8% . ISR 2.16% . IVA 6.90% . 5% costos operativos . envio.</p>
+  <p class="sub">Escribe el <b>costo del producto</b> y la <b>ganancia que quieres</b> en cada nivel (% sobre tu costo). La herramienta calcula el precio de venta que debes poner para ganar eso ya despues de comisiones: comision 6% . SFP 8% . ISR 2.16% . IVA 6.90% . envio (y 5% operativo opcional).</p>
 
   <div class="grid">
     <div class="card">
@@ -146,7 +146,14 @@
 
       <div class="slider-row"><label style="margin:0">Costo de envio estimado</label><span class="v" id="envv">$49</span></div>
       <input type="range" id="env" min="0" max="120" value="49" step="1">
-      <p class="hint">Tu envio real promedio $49 (rango $39-$59 en tu estado de cuenta). El calculo incluye ademas un 5% de costos operativos.</p>
+      <p class="hint">Tu envio real promedio $49 (rango $39-$59 en tu estado de cuenta).</p>
+
+      <label>&iquest;Incluir 5% de costos operativos?</label>
+      <div class="toggle" id="opToggle">
+        <button class="on" onclick="setOp(true)">Con 5% operativo</button>
+        <button onclick="setOp(false)">Sin operativo</button>
+      </div>
+      <p class="hint">Cubre gastos generales del negocio (empaque, manejo, etc.). Si lo activas, se descuenta un 5% del precio en cada nivel.</p>
     </div>
 
     <div>
@@ -165,28 +172,36 @@ const F={com:0.06, sfp:0.08, isr:0.0216, iva:0.069, op:0.05};  // op = 5% costos
 const DEFAULTS={mkFull:100, mkDesc:60, mkLive:40, env:49};
 const MIN_NORMAL=0.60, MIN_LIVE=0.40;   // minimos recomendados de GANANCIA (markup)
 let useSFP=true;
+let useOp=true;
 let lastCosto=140;
 
 function resetVals(){
   for(const k in DEFAULTS) document.getElementById(k).value=DEFAULTS[k];
-  if(!useSFP){ setSFP(true); } else { render(); }
+  if(!useSFP){ setSFP(true); return; }
+  if(!useOp){ setOp(true); return; }
+  render();
 }
 function setSFP(v){useSFP=v;
   const t=document.getElementById('sfpToggle').children;
   t[0].classList.toggle('on',v); t[1].classList.toggle('on',!v);
   render();
 }
+function setOp(v){useOp=v;
+  const t=document.getElementById('opToggle').children;
+  t[0].classList.toggle('on',v); t[1].classList.toggle('on',!v);
+  render();
+}
 ['costo','mkFull','mkDesc','mkLive','env'].forEach(id=>document.getElementById(id).addEventListener('input',render));
 
-// precio que deja una ganancia = markup * costo, ya despues de comisiones, envio y 5% operativo
+// precio que deja una ganancia = markup * costo, ya despues de comisiones, envio y 5% operativo (opcional)
 function precioParaGanancia(costo, envio, markup){
-  const fees=F.com+(useSFP?F.sfp:0)+F.isr+F.iva+F.op;
+  const fees=F.com+(useSFP?F.sfp:0)+F.isr+F.iva+(useOp?F.op:0);
   const denom=1-fees;
   if(denom<=0) return null;
   return (costo+envio+markup*costo)/denom;
 }
 function breakdown(P, costo, envio){
-  const com=P*F.com, sfp=useSFP?P*F.sfp:0, isr=P*F.isr, iva=P*F.iva, op=P*F.op;
+  const com=P*F.com, sfp=useSFP?P*F.sfp:0, isr=P*F.isr, iva=P*F.iva, op=useOp?P*F.op:0;
   const neto=P-com-sfp-isr-iva-envio-op;
   const ganancia=neto-costo;
   return {P,com,sfp,isr,iva,op,envio,neto,ganancia, mkReal: costo>0?ganancia/costo:0};
@@ -241,13 +256,13 @@ function render(){
   const rows=[
     ['Precio de venta', t=>money2(t.P), false],
     ['Comision plataforma (6%)', t=>'-'+money2(t.com), 'neg'],
-    [useSFP?'SFP envio gratis (8%)':'SFP (desactivado)', t=>useSFP?'-'+money2(t.sfp):money2(0), 'neg'],
-    ['ISR (2.16%)', t=>'-'+money2(t.isr), 'neg'],
-    ['IVA (6.90%)', t=>'-'+money2(t.iva), 'neg'],
-    ['Costos operativos (5%)', t=>'-'+money2(t.op), 'neg'],
-    ['Costo de envio', t=>'-'+money2(t.envio), 'neg'],
-    ['Costo del producto', t=>'-'+money2(costo), 'neg'],
   ];
+  if(useSFP) rows.push(['SFP envio gratis (8%)', t=>'-'+money2(t.sfp), 'neg']);
+  rows.push(['ISR (2.16%)', t=>'-'+money2(t.isr), 'neg']);
+  rows.push(['IVA (6.90%)', t=>'-'+money2(t.iva), 'neg']);
+  if(useOp) rows.push(['Costos operativos (5%)', t=>'-'+money2(t.op), 'neg']);
+  rows.push(['Costo de envio', t=>'-'+money2(t.envio), 'neg']);
+  rows.push(['Costo del producto', t=>'-'+money2(costo), 'neg']);
   let body=rows.map(r=>{
     return '<tr><td class="lab">'+r[0]+'</td>'+cols.map(t=>{
       const b=breakdown(t.P,costo,envio);
@@ -265,7 +280,7 @@ function render(){
   if(bad.length){
     al.classList.add('show');
     const items=bad.map(t=>'<b>'+t.tag+'</b> al '+Math.round(t.mk*100)+'% (minimo '+Math.round(t.min*100)+'%)').join(', ');
-    al.innerHTML='<b>&#128680; Ganancia baja / riesgo.</b> Estos niveles estan por debajo de la ganancia minima recomendada: '+items+'. Sube la ganancia o revisa el costo: las comisiones y costos ('+((F.com+(useSFP?F.sfp:0)+F.isr+F.iva+F.op)*100).toFixed(1)+'%) mas el envio reducen lo que te queda.';
+    al.innerHTML='<b>&#128680; Ganancia baja / riesgo.</b> Estos niveles estan por debajo de la ganancia minima recomendada: '+items+'. Sube la ganancia o revisa el costo: las comisiones y costos ('+((F.com+(useSFP?F.sfp:0)+F.isr+F.iva+(useOp?F.op:0))*100).toFixed(1)+'%) mas el envio reducen lo que te queda.';
   } else { al.classList.remove('show'); }
 }
 render();
